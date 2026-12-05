@@ -1,0 +1,2785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy Pulse | Energy Intelligence</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+
+<style>
+:root {
+    --bg: #F5F3FF;
+    --white: #FFFFFF;
+    --accent: #6366F1;
+    --accent-dark: #4338CA;
+    --accent-soft: #E0E7FF;
+    --text: #312E81;
+    --muted: #64748B;
+    --border: #E2E4F0;
+    --expected: #0D9488;
+    --alert: #F43F5E;
+    --sidebar: 235px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, "Segoe UI", sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+button, select, input {
+    font: inherit;
+}
+
+button, select {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: .2s ease;
+}
+
+button {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+}
+
+button:hover:not(:disabled) {
+    background: var(--accent-dark);
+}
+
+button:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+select {
+    background: white;
+    color: var(--text);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.dial:focus-visible {
+    outline: 3px solid #A5B4FC;
+    outline-offset: 3px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--sidebar);
+    background: white;
+    border-right: 1px solid var(--border);
+    padding: 28px 16px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    transition: width .25s;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 42px;
+    white-space: nowrap;
+}
+
+.brand-icon {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #818CF8, #4338CA);
+    color: white;
+    border-radius: 14px;
+    flex-shrink: 0;
+    box-shadow: 0 5px 15px #6366F130;
+}
+
+.brand-name {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.brand-caption {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-top: 5px;
+}
+
+.icon {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+.menu-label {
+    color: #94A3B8;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin: 22px 12px 10px;
+}
+
+.sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    margin: 4px 0;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 10px;
+    white-space: nowrap;
+    transition: .2s;
+    border: 1px solid transparent;
+}
+
+.sidebar a:hover {
+    background: #F5F3FF;
+    color: var(--accent);
+}
+
+.sidebar a.active {
+    color: var(--accent-dark);
+    background: var(--accent-soft);
+    border-color: #C7D2FE;
+    box-shadow: inset 3px 0 var(--accent);
+}
+
+.side-note {
+    margin-top: auto;
+    padding: 18px;
+    border-radius: 14px;
+    background: #EEF2FF;
+    border: 1px solid #E0E7FF;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+.side-note strong {
+    color: var(--accent-dark);
+}
+
+body.compact {
+    --sidebar: 76px;
+}
+
+.compact .side-label,
+.compact .menu-label,
+.compact .side-note {
+    display: none;
+}
+
+/* MAIN CONTENT */
+
+main {
+    margin-left: var(--sidebar);
+    padding: 28px 32px;
+    max-width: 1900px;
+    transition: margin-left .25s;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 30px;
+}
+
+.icon-button {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+}
+
+.spacer {
+    flex: 1;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.avatar {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-weight: 800;
+}
+
+.profile strong {
+    display: block;
+    font-size: 13px;
+}
+
+.profile small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+}
+
+.eyebrow {
+    font-size: 11px;
+    color: var(--accent);
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+h1 {
+    margin: 0 0 10px;
+    font-size: clamp(30px, 4vw, 43px);
+    font-weight: 800;
+    letter-spacing: -2px;
+}
+
+h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -.6px;
+}
+
+.caption {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.event {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    padding: 12px 17px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-dark);
+}
+
+.event::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+/* CARDS */
+
+.panel, .kpi-card {
+    min-width: 0;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 23px;
+    box-shadow: 0 5px 24px #312E8108;
+    transition: box-shadow .25s, border-color .25s;
+}
+
+.panel:hover,
+.kpi-card:hover {
+    border-color: #C7D2FE;
+    box-shadow: 0 8px 28px #312E8110;
+}
+
+section {
+    margin-bottom: 20px;
+    scroll-margin-top: 24px;
+}
+
+.kicker {
+    font-size: 10px;
+    color: var(--accent);
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+}
+
+.heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+/* KPI CARDS */
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 20px;
+}
+
+.kpi-card {
+    padding: 20px;
+}
+
+.kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.kpi-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.kpi-icon {
+    display: grid;
+    place-items: center;
+    width: 35px;
+    height: 35px;
+    border-radius: 10px;
+    color: var(--accent);
+    background: #EEF2FF;
+}
+
+.kpi-number {
+    font-size: clamp(24px, 2.5vw, 35px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    margin: 20px 0 12px;
+}
+
+.badge {
+    display: inline-block;
+    background: #EEF2FF;
+    color: var(--accent-dark);
+    border-radius: 6px;
+    padding: 6px 9px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.alert-card .kpi-number {
+    color: var(--alert);
+}
+
+.alert-card .kpi-icon,
+.alert-card .badge {
+    background: #FFF1F2;
+    color: var(--alert);
+}
+
+.sparkline {
+    width: 100%;
+    height: 38px;
+    margin-top: 18px;
+}
+
+.sparkline polyline {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#spark-1 {
+    stroke: var(--expected);
+}
+
+#spark-2 {
+    stroke: var(--alert);
+}
+
+/* MAIN GRID */
+
+.bento-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(290px, 1fr);
+    gap: 20px;
+    margin-bottom: 20px;
+    align-items: start;
+}
+
+.bento-grid section {
+    margin: 0;
+}
+
+.legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.nav button {
+    font-size: 11px;
+}
+
+#day {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.plot {
+    position: relative;
+    height: 440px;
+    min-width: 0;
+}
+
+/* MODEL CONFIGURATION */
+
+.config-panel {
+    background: linear-gradient(160deg, #FFFFFF, #FAF9FF);
+}
+
+.model-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.model-choice {
+    text-align: left;
+    padding: 14px 11px;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--text);
+    border-radius: 12px;
+    min-width: 0;
+}
+
+.model-choice:hover:not(:disabled) {
+    background: #F5F3FF;
+    border-color: #A5B4FC;
+}
+
+.model-choice[aria-pressed="true"] {
+    background: #EEF2FF;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+
+.model-choice .icon {
+    color: var(--accent);
+    margin-bottom: 10px;
+}
+
+.model-choice strong {
+    display: block;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.model-choice small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 6px;
+    line-height: 1.5;
+}
+
+.model-status {
+    background: #EEF2FF;
+    border-radius: 9px;
+    color: var(--accent-dark);
+    padding: 11px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 14px;
+}
+
+.model-status::before {
+    content: "●";
+    color: var(--accent);
+    margin-right: 7px;
+}
+
+.separator {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 22px 0;
+}
+
+/* THRESHOLD SPEEDOMETER */
+
+.dial {
+    position: relative;
+    width: 210px;
+    max-width: 100%;
+    aspect-ratio: 1;
+    margin: 15px auto 5px;
+    cursor: pointer;
+    touch-action: none;
+    border-radius: 50%;
+}
+
+.dial svg {
+    width: 100%;
+    height: 100%;
+}
+
+.dial-value {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+#value {
+    font-size: 47px;
+    font-weight: 800;
+    letter-spacing: -3px;
+    color: var(--accent-dark);
+}
+
+.unit {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.dial-label {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-top: 12px;
+}
+
+.slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 15px 0;
+}
+
+.slider-row button {
+    width: 33px;
+    height: 33px;
+    border-radius: 50%;
+    padding: 0;
+    flex-shrink: 0;
+    font-size: 20px;
+}
+
+input[type="range"] {
+    width: 100%;
+    min-width: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.range-labels {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+/* ANOMALY AND EFFICIENCY */
+
+.instrument-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+#summary {
+    font-size: 32px;
+    font-weight: 800;
+    margin: 20px 0 8px;
+    letter-spacing: -1px;
+    overflow-wrap: anywhere;
+}
+
+#flag-rate {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--alert);
+    margin-top: 16px;
+}
+
+#fingerprint {
+    display: flex;
+    gap: 4px;
+    height: 38px;
+    margin: 20px 0 10px;
+    padding: 5px;
+    border-radius: 8px;
+    background: #F5F3FF;
+}
+
+.fingerprint-bar {
+    flex: 1;
+    background: #E0E7FF;
+    border-radius: 3px;
+}
+
+.fingerprint-bar.active {
+    background: var(--accent);
+}
+
+.breakdown {
+    margin-top: 25px;
+}
+
+.bar-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    gap: 10px;
+}
+
+.bar-track {
+    height: 10px;
+    border-radius: 20px;
+    background: #EEF2FF;
+    overflow: hidden;
+    margin-bottom: 24px;
+}
+
+.bar-track i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    border-radius: inherit;
+    transition: width .4s;
+}
+
+.bar-track.baseline i {
+    background: var(--expected);
+}
+
+/* TABLES */
+
+.scroll {
+    overflow: auto;
+    max-height: 390px;
+    margin-top: 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    white-space: nowrap;
+}
+
+th, td {
+    padding: 15px 17px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+}
+
+th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #EEF2FF;
+    color: var(--accent-dark);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+tbody tr:hover {
+    background: #FAF9FF;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.selected {
+    background: #EEF2FF;
+    font-weight: 700;
+}
+
+#comparison td:nth-child(2) {
+    color: var(--expected);
+    font-weight: 700;
+}
+
+#comparison td:nth-child(3),
+#alerts td:nth-child(4) {
+    color: var(--alert);
+    font-weight: 700;
+}
+
+.alert-pill {
+    display: inline-block;
+    color: var(--alert);
+    background: #FFF1F2;
+    border: 1px solid #FECDD3;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--border);
+    background: #FAF9FF;
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: var(--muted);
+}
+
+.search-box input {
+    border: 0;
+    background: transparent;
+    outline: 0;
+    color: var(--text);
+    width: 190px;
+    max-width: 100%;
+    font-size: 12px;
+}
+
+/* EVALUATION */
+
+.eval-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.eval-card {
+    min-width: 0;
+    background: #FAF9FF;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+}
+
+.score-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.score-card strong {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+}
+
+.eval-card .plot {
+    height: 300px;
+}
+
+.error {
+    color: var(--alert);
+    font-size: 13px !important;
+}
+
+footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 0 24px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+/* LOADING ANIMATION */
+
+.loading {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.loading::before {
+    content: "";
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border: 3px solid #E0E7FF;
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1250px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    main {
+        padding: 24px;
+    }
+}
+
+@media (max-width: 1050px) {
+    :root {
+        --sidebar: 76px;
+    }
+
+    .side-label,
+    .menu-label,
+    .side-note,
+    .profile-info {
+        display: none;
+    }
+
+    .bento-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    :root, body.compact {
+        --sidebar: 0px;
+    }
+
+    .sidebar {
+        display: none;
+    }
+
+    body.compact .sidebar {
+        display: flex;
+        width: 70px;
+    }
+
+    body.compact main {
+        margin-left: 70px;
+    }
+
+    main {
+        padding: 14px;
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+    }
+
+    .kpi-grid {
+        gap: 10px;
+    }
+
+    .panel, .kpi-card {
+        padding: 16px;
+    }
+
+    .kpi-number {
+        font-size: 23px;
+    }
+
+    .kpi-icon {
+        display: none;
+    }
+
+    .instrument-grid,
+    .eval-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .plot,
+    .eval-card .plot {
+        height: 290px;
+    }
+
+    .search-box {
+        width: 100%;
+    }
+
+    .search-box input {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        scroll-behavior: auto !important;
+        transition: none !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+
+<symbol id="i-pulse" viewBox="0 0 24 24">
+<path d="M2 12h5l4-9 4 18 4-9h3"/>
+</symbol>
+
+<symbol id="i-grid" viewBox="0 0 24 24">
+<rect x="3" y="3" width="7" height="7" rx="1"/>
+<rect x="14" y="3" width="7" height="7" rx="1"/>
+<rect x="3" y="14" width="7" height="7" rx="1"/>
+<rect x="14" y="14" width="7" height="7" rx="1"/>
+</symbol>
+
+<symbol id="i-chart" viewBox="0 0 24 24">
+<path d="M3 3v18h18M6 15l5-5 4 3 6-7"/>
+</symbol>
+
+<symbol id="i-dial" viewBox="0 0 24 24">
+<path d="M4 19a10 10 0 1 1 16 0m-8-6 5-5"/>
+<circle cx="12" cy="13" r="2"/>
+</symbol>
+
+<symbol id="i-alert" viewBox="0 0 24 24">
+<path d="m12 3 10 18H2zM12 9v5m0 3v1"/>
+</symbol>
+
+<symbol id="i-bars" viewBox="0 0 24 24">
+<path d="M4 20V10m5 10V4m6 16V13m5 7V7"/>
+</symbol>
+
+<symbol id="i-target" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="9"/>
+<circle cx="12" cy="12" r="5"/>
+<circle cx="12" cy="12" r="1"/>
+</symbol>
+
+<symbol id="i-menu" viewBox="0 0 24 24">
+<rect x="3" y="4" width="18" height="16" rx="2"/>
+<path d="M9 4v16"/>
+</symbol>
+
+<symbol id="i-search" viewBox="0 0 24 24">
+<circle cx="10" cy="10" r="6"/>
+<path d="m15 15 5 5"/>
+</symbol>
+
+<symbol id="i-bolt" viewBox="0 0 24 24">
+<path d="m13 2-9 12h7l-1 8 10-12h-7z"/>
+</symbol>
+
+<symbol id="i-trend" viewBox="0 0 24 24">
+<path d="m3 17 6-6 4 4 8-10m-6 0h6v6"/>
+</symbol>
+
+</defs>
+</svg>
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">
+            <svg class="icon"><use href="#i-pulse"/></svg>
+        </div>
+
+        <div class="side-label">
+            <div class="brand-name">energy.pulse</div>
+            <div class="brand-caption">INTELLIGENCE SYSTEM</div>
+        </div>
+    </div>
+
+    <div class="menu-label">WORKSPACE</div>
+
+    <a href="#overview" class="active" title="Overview">
+        <svg class="icon"><use href="#i-grid"/></svg>
+        <span class="side-label">Overview</span>
+    </a>
+
+    <a href="#usage" title="Energy Analytics">
+        <svg class="icon"><use href="#i-chart"/></svg>
+        <span class="side-label">Energy Analytics</span>
+    </a>
+
+    <a href="#threshold-panel" title="Model Configuration">
+        <svg class="icon"><use href="#i-dial"/></svg>
+        <span class="side-label">Configuration</span>
+    </a>
+
+    <a href="#activity" title="Anomaly Log">
+        <svg class="icon"><use href="#i-alert"/></svg>
+        <span class="side-label">Anomaly Log</span>
+    </a>
+
+    <div class="menu-label">MACHINE LEARNING</div>
+
+    <a href="#comparison-panel" title="Model Comparison">
+        <svg class="icon"><use href="#i-bars"/></svg>
+        <span class="side-label">Model Comparison</span>
+    </a>
+
+    <a href="#evaluation" title="Performance Lab">
+        <svg class="icon"><use href="#i-target"/></svg>
+        <span class="side-label">Performance Lab</span>
+    </a>
+
+    <div class="side-note">
+        <strong>UDBHAV '26</strong><br>
+        AI / ML Challenge<br>
+        Energy Intelligence
+    </div>
+
+</aside>
+
+<main id="overview">
+
+    <!-- TOPBAR -->
+
+    <div class="topbar">
+
+        <button id="collapse" class="icon-button" aria-label="Toggle sidebar">
+            <svg class="icon"><use href="#i-menu"/></svg>
+        </button>
+
+        <span style="font-size:13px;font-weight:700">
+            Workspace / Overview
+        </span>
+
+        <div class="spacer"></div>
+
+        <select id="date-select" aria-label="Chart date">
+            <option>Loading dates...</option>
+        </select>
+
+        <div class="profile">
+            <div class="avatar">EP</div>
+            <div class="profile-info">
+                <strong>Energy Analyst</strong>
+                <small>Workspace</small>
+            </div>
+        </div>
+
+    </div>
+
+    <header>
+        <div>
+            <div class="eyebrow">ENERGY INTELLIGENCE / 01</div>
+            <h1>Energy Overview.</h1>
+            <div class="caption">
+                Monitor consumption, identify anomalies and evaluate prediction models.
+            </div>
+        </div>
+
+        <div class="event">UDBHAV '26 / AI &amp; ML</div>
+    </header>
+
+    <!-- KPI CARDS -->
+
+    <div class="kpi-grid">
+
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-title">Average actual usage</span>
+                <span class="kpi-icon">
+                    <svg class="icon"><use href="#i-bolt"/></svg>
+                </span>
+            </div>
+
+            <div class="kpi-number" id="kpi-0">—</div>
+            <span class="badge" id="badge-0">Measured</span>
+
+            <svg class="sparkline" viewBox="0 0 120 36" preserveAspectRatio="none">
+                <polyline id="spark-0" points=""/>
+            </svg>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-title">Average expected usage</span>
+                <span class="kpi-icon">
+                    <svg class="icon"><use href="#i-trend"/></svg>
+                </span>
+            </div>
+
+            <div class="kpi-number" id="kpi-1">—</div>
+            <span class="badge" id="badge-1">Predicted</span>
+
+            <svg class="sparkline" viewBox="0 0 120 36" preserveAspectRatio="none">
+                <polyline id="spark-1" points=""/>
+            </svg>
+        </div>
+
+        <div class="kpi-card alert-card">
+            <div class="kpi-top">
+                <span class="kpi-title">Flagged intervals</span>
+                <span class="kpi-icon">
+                    <svg class="icon"><use href="#i-alert"/></svg>
+                </span>
+            </div>
+
+            <div class="kpi-number" id="kpi-2">—</div>
+            <span class="badge" id="badge-2">—</span>
+
+            <svg class="sparkline" viewBox="0 0 120 36" preserveAspectRatio="none">
+                <polyline id="spark-2" points=""/>
+            </svg>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-title">Spike detection rate</span>
+                <span class="kpi-icon">
+                    <svg class="icon"><use href="#i-target"/></svg>
+                </span>
+            </div>
+
+            <div class="kpi-number" id="kpi-3">—</div>
+            <span class="badge" id="badge-3">Injected spikes</span>
+
+            <div class="bar-track" style="margin-top:30px">
+                <i id="detection-progress" style="width:0%"></i>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- GRAPH AND CONFIGURATION -->
+
+    <div class="bento-grid">
+
+        <section class="panel" id="usage">
+
+            <div class="heading">
+                <div>
+                    <div class="kicker">01 / CONSUMPTION ANALYTICS</div>
+                    <h2>Usage over time</h2>
+                </div>
+            </div>
+
+            <div class="legend">
+                <span>
+                    <i class="legend-dot" style="background:var(--accent)"></i>
+                    Actual usage
+                </span>
+                <span>
+                    <i class="legend-dot" style="background:var(--expected)"></i>
+                    Expected usage
+                </span>
+                <span>
+                    <i class="legend-dot" style="background:var(--alert)"></i>
+                    Flagged interval
+                </span>
+            </div>
+
+            <div class="nav">
+                <button id="prev" disabled>‹ Previous day</button>
+                <strong id="day">—</strong>
+                <button id="next" disabled>Next day ›</button>
+            </div>
+
+            <div class="plot">
+                <canvas id="graph"></canvas>
+                <p id="chart-error" class="error" hidden>
+                    Chart library could not load. Check your internet connection.
+                </p>
+            </div>
+
+            <p class="caption">
+                Measured appliance consumption compared with predicted energy usage.
+            </p>
+
+        </section>
+
+        <section class="panel config-panel" id="threshold-panel">
+
+            <div class="kicker">02 / PREDICTION ENGINE</div>
+            <h2>Model Configuration</h2>
+
+            <p class="caption">Choose your expected usage method.</p>
+
+            <div class="model-options">
+
+                <button class="model-choice"
+                        data-model="baseline"
+                        aria-pressed="false">
+
+                    <svg class="icon"><use href="#i-bars"/></svg>
+                    <strong>Baseline</strong>
+                    <small>Historical reference</small>
+
+                </button>
+
+                <button class="model-choice"
+                        data-model="lr"
+                        aria-pressed="true">
+
+                    <svg class="icon"><use href="#i-trend"/></svg>
+                    <strong>Linear Regression</strong>
+                    <small>Machine learning</small>
+
+                </button>
+
+            </div>
+
+            <select id="method" hidden>
+                <option value="lr">Linear Regression</option>
+                <option value="baseline">Historical Baseline</option>
+            </select>
+
+            <div class="model-status">
+                Active: <span id="engine-name">Linear Regression</span>
+            </div>
+
+            <hr class="separator">
+
+            <div class="kicker">DETECTION SENSITIVITY</div>
+            <h2>Alert Threshold</h2>
+
+            <div id="dial"
+                 class="dial"
+                 role="slider"
+                 tabindex="0"
+                 aria-label="Alert threshold"
+                 aria-valuemin="25"
+                 aria-valuemax="200"
+                 aria-valuenow="100"
+                 aria-valuetext="100 Wh">
+
+                <svg viewBox="0 0 240 240">
+
+                    <defs>
+                        <linearGradient id="gauge-gradient">
+                            <stop offset="0%" stop-color="#818CF8"/>
+                            <stop offset="100%" stop-color="#4338CA"/>
+                        </linearGradient>
+                    </defs>
+
+                    <circle cx="120" cy="120" r="117"
+                            fill="#FFFFFF" stroke="#E0E7FF"/>
+
+                    <path id="gauge-track"
+                          fill="none"
+                          stroke="#E0E7FF"
+                          stroke-width="9"
+                          stroke-linecap="round"/>
+
+                    <path id="gauge-progress"
+                          fill="none"
+                          stroke="url(#gauge-gradient)"
+                          stroke-width="9"
+                          stroke-linecap="round"/>
+
+                    <g id="gauge-ticks"></g>
+
+                    <circle cx="120" cy="120" r="69"
+                            fill="#FAF9FF" stroke="#E0E7FF"/>
+
+                    <text x="35" y="211" fill="#64748B" font-size="11">25</text>
+                    <text x="186" y="211" fill="#64748B" font-size="11">200</text>
+
+                </svg>
+
+                <div class="dial-value">
+                    <span id="value">100</span>
+                    <span class="unit">Wh</span>
+                    <span class="dial-label">SENSITIVITY</span>
+                </div>
+
+            </div>
+
+            <div class="slider-row">
+
+                <button id="minus" aria-label="Decrease threshold">−</button>
+
+                <input id="threshold-slider"
+                       type="range"
+                       min="25"
+                       max="200"
+                       step="5"
+                       value="100"
+                       aria-label="Alert threshold">
+
+                <button id="plus" aria-label="Increase threshold">+</button>
+
+            </div>
+
+            <div class="range-labels">
+                <span>More sensitive</span>
+                <span>Less sensitive</span>
+            </div>
+
+            <p class="caption">
+                Lower thresholds detect smaller energy deviations.
+            </p>
+
+        </section>
+
+    </div>
+
+    <!-- ANOMALY REPORT -->
+
+    <div class="instrument-grid">
+
+        <div class="panel">
+            <div class="kicker">03 / ANOMALY REPORT</div>
+            <h2>Anomaly Fingerprint</h2>
+
+            <div id="summary" role="status">Loading...</div>
+            <div class="caption">Flagged readings / total readings</div>
+
+            <div id="fingerprint"></div>
+            <div class="caption">Distribution across test dataset</div>
+
+            <div id="flag-rate">—</div>
+            <div class="caption">Original readings flagged</div>
+        </div>
+
+        <div class="panel">
+            <div class="kicker">04 / DETECTION BREAKDOWN</div>
+            <h2>Model Efficiency</h2>
+
+            <p class="caption">Percentage of injected spikes detected.</p>
+
+            <div id="breakdown" class="breakdown">
+                <div class="caption">Loading comparison...</div>
+            </div>
+
+            <p class="caption">
+                Both methods are evaluated on the same held-out test window.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- COMPARISON -->
+
+    <section class="panel" id="comparison-panel">
+
+        <div class="heading">
+            <div>
+                <div class="kicker">05 / ENGINE COMPARISON</div>
+                <h2>Method Comparison</h2>
+            </div>
+
+            <span class="caption">Held-out test dataset</span>
+        </div>
+
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Spikes caught</th>
+                        <th>Spikes missed</th>
+                        <th>Alerts on unchanged readings</th>
+                    </tr>
+                </thead>
+                <tbody id="comparison"></tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- ANOMALY LOG -->
+
+    <section class="panel" id="activity">
+
+        <div class="heading">
+
+            <div>
+                <div class="kicker">06 / ANOMALY INSPECTION</div>
+                <h2>Flagged Intervals</h2>
+            </div>
+
+            <label class="search-box">
+                <svg class="icon"><use href="#i-search"/></svg>
+                <input id="search"
+                       type="search"
+                       placeholder="Search flagged readings..."
+                       aria-label="Search flagged readings">
+            </label>
+
+        </div>
+
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date &amp; time</th>
+                        <th>Actual (Wh)</th>
+                        <th>Expected (Wh)</th>
+                        <th>Gap (Wh)</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody id="alerts"></tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- PERFORMANCE LAB -->
+
+    <section class="panel" id="evaluation">
+
+        <div class="heading">
+
+            <div>
+                <div class="kicker">07 / PERFORMANCE LAB</div>
+                <h2>Model Performance &amp; Evaluation</h2>
+            </div>
+
+            <label class="caption">
+                Evaluation dataset
+                <select id="eval-dataset">
+                    <option value="test">Test Dataset</option>
+                    <option value="validation">Validation Dataset</option>
+                </select>
+            </label>
+
+        </div>
+
+        <p id="eval-status" class="caption" role="status">
+            Loading evaluation...
+        </p>
+
+        <div class="eval-grid">
+
+            <div class="eval-card score-card">
+                <div>
+                    <div class="kicker">BASELINE ENGINE</div>
+                    <span class="caption">ROC-AUC</span>
+                </div>
+                <strong id="auc-baseline" style="color:var(--expected)">—</strong>
+            </div>
+
+            <div class="eval-card score-card">
+                <div>
+                    <div class="kicker">ML ENGINE</div>
+                    <span class="caption">ROC-AUC</span>
+                </div>
+                <strong id="auc-lr" style="color:var(--accent)">—</strong>
+            </div>
+
+            <div class="eval-card">
+                <h2>ROC Curve</h2>
+                <p class="caption">
+                    Spike detection performance across thresholds.
+                </p>
+                <div class="plot">
+                    <canvas id="roc-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="eval-card">
+                <h2>Gap-aware Recall</h2>
+                <p class="caption">
+                    Severity-weighted detection across thresholds.
+                </p>
+                <div class="plot">
+                    <canvas id="gap-chart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Detection rate</th>
+                        <th>Original alerts</th>
+                        <th>Severity-weighted recall</th>
+                    </tr>
+                </thead>
+                <tbody id="eval-table"></tbody>
+            </table>
+        </div>
+
+        <p class="caption">
+            ROC uses 150 Wh injected spikes and all original readings as negative proxies.
+            Original alerts are not verified false alarms.
+            The method comparison above excludes injected locations,
+            so its alert counts can differ.
+            Gap-aware recall weights detected spikes by injected energy (50–250 Wh).
+            The main usage chart always shows the test dataset.
+        </p>
+
+    </section>
+
+    <footer>
+        <span>ENERGY.PULSE / INTELLIGENCE SYSTEM</span>
+        <span>UDBHAV '26 · AI &amp; ML</span>
+    </footer>
+
+</main>
+
+<script>
+
+const el = id => document.getElementById(id);
+
+const API = "http://127.0.0.1:8000";
+
+const names = {
+    baseline: "Historical Baseline",
+    lr: "Linear Regression"
+};
+
+const colors = {
+    lr: "#6366F1",
+    baseline: "#0D9488",
+    alert: "#F43F5E",
+    muted: "#64748B",
+    text: "#312E81",
+    border: "#E0E7FF"
+};
+
+const dayFormat = new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+});
+
+const clock = new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit"
+});
+
+let threshold = 100;
+let groups = new Map();
+let dates = [];
+let dayIndex = 0;
+
+let timer;
+let readingsRequest;
+let evaluationRequest;
+
+let chart;
+let rocChart;
+let gapChart;
+
+// SIDEBAR
+
+el("collapse").onclick = () => {
+    document.body.classList.toggle("compact");
+};
+
+const sidebarLinks = document.querySelectorAll(".sidebar a");
+
+sidebarLinks.forEach(link => {
+    link.onclick = () => {
+        sidebarLinks.forEach(item => {
+            item.classList.toggle("active", item === link);
+        });
+    };
+});
+
+// SEARCH
+
+function filterAlerts() {
+    const query = el("search").value.trim().toLowerCase();
+
+    for (const row of el("alerts").rows) {
+        row.hidden = !row.textContent.toLowerCase().includes(query);
+    }
+}
+
+el("search").oninput = filterAlerts;
+
+// GAUGE
+
+function polar(radius, angle) {
+    const radians = angle * Math.PI / 180;
+
+    return {
+        x: 120 + radius * Math.sin(radians),
+        y: 120 - radius * Math.cos(radians)
+    };
+}
+
+function arcPath(radius, start, end) {
+    const a = polar(radius, start);
+    const b = polar(radius, end);
+    const largeArc = end - start > 180 ? 1 : 0;
+
+    return `M ${a.x} ${a.y} A ${radius} ${radius} 0 ${largeArc} 1 ${b.x} ${b.y}`;
+}
+
+function updateGauge() {
+    const angle = -135 + (threshold - 25) / 175 * 270;
+
+    el("gauge-track").setAttribute(
+        "d",
+        arcPath(108, -135, 135)
+    );
+
+    el("gauge-progress").setAttribute(
+        "d",
+        threshold > 25 ? arcPath(108, -135, angle) : ""
+    );
+
+    const ticks = el("gauge-ticks");
+
+    ticks.replaceChildren();
+
+    for (let i = 0; i <= 35; i++) {
+        const tickAngle = -135 + i * 270 / 35;
+        const major = i % 5 === 0;
+
+        const a = polar(major ? 81 : 88, tickAngle);
+        const b = polar(98, tickAngle);
+
+        const line = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "line"
+        );
+
+        line.setAttribute("x1", a.x);
+        line.setAttribute("y1", a.y);
+        line.setAttribute("x2", b.x);
+        line.setAttribute("y2", b.y);
+
+        line.setAttribute(
+            "stroke",
+            tickAngle <= angle ? colors.lr : "#C7D2FE"
+        );
+
+        line.setAttribute(
+            "stroke-width",
+            major ? 2.5 : 1.3
+        );
+
+        ticks.appendChild(line);
+    }
+}
+
+// CHART DESIGN
+
+const tooltip = {
+    backgroundColor: "#FFFFFF",
+    titleColor: colors.text,
+    bodyColor: colors.text,
+    borderColor: "#C7D2FE",
+    borderWidth: 1,
+    padding: 12,
+    cornerRadius: 10
+};
+
+const anomalyZones = {
+    id: "anomalyZones",
+
+    beforeDatasetsDraw(chart) {
+        const { ctx, chartArea, scales } = chart;
+
+        if (!chartArea || !scales.x) return;
+
+        const flagged = chart.data.datasets[2].data;
+
+        const width = flagged.length > 1
+            ? Math.max(
+                4,
+                Math.abs(
+                    scales.x.getPixelForValue(1) -
+                    scales.x.getPixelForValue(0)
+                )
+            )
+            : chartArea.width;
+
+        ctx.save();
+
+        ctx.beginPath();
+
+        ctx.rect(
+            chartArea.left,
+            chartArea.top,
+            chartArea.width,
+            chartArea.height
+        );
+
+        ctx.clip();
+
+        ctx.fillStyle = "rgba(244,63,94,.07)";
+
+        flagged.forEach((value, index) => {
+            if (value == null) return;
+
+            const x = scales.x.getPixelForValue(index);
+
+            ctx.fillRect(
+                x - width / 2,
+                chartArea.top,
+                width,
+                chartArea.height
+            );
+        });
+
+        ctx.restore();
+    }
+};
+
+function actualFill(context) {
+    const { ctx, chartArea } = context.chart;
+
+    if (!chartArea) {
+        return "rgba(99,102,241,.08)";
+    }
+
+    const gradient = ctx.createLinearGradient(
+        0,
+        chartArea.top,
+        0,
+        chartArea.bottom
+    );
+
+    gradient.addColorStop(0, "rgba(99,102,241,.22)");
+    gradient.addColorStop(1, "rgba(99,102,241,0)");
+
+    return gradient;
+}
+
+if (window.Chart) {
+
+    Chart.defaults.color = colors.muted;
+    Chart.defaults.borderColor = colors.border;
+    Chart.defaults.font.family = "Inter, Segoe UI, sans-serif";
+
+    chart = new Chart(el("graph"), {
+
+        type: "line",
+
+        plugins: [anomalyZones],
+
+        data: {
+            labels: [],
+
+            datasets: [
+                {
+                    label: "Actual",
+                    data: [],
+                    borderColor: colors.lr,
+                    backgroundColor: actualFill,
+                    borderWidth: 2.3,
+                    pointRadius: 0,
+                    pointHoverRadius: 5,
+                    fill: "origin",
+                    tension: .3,
+                    cubicInterpolationMode: "monotone",
+                    order: 3
+                },
+
+                {
+                    label: "Expected",
+                    data: [],
+                    borderColor: colors.baseline,
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
+                    tension: .3,
+                    cubicInterpolationMode: "monotone",
+                    order: 2
+                },
+
+                {
+                    label: "Flagged",
+                    data: [],
+                    showLine: false,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    backgroundColor: colors.alert,
+                    borderColor: "#FFFFFF",
+                    pointBorderWidth: 1.5,
+                    order: 1
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+
+            interaction: {
+                mode: "index",
+                intersect: false
+            },
+
+            plugins: {
+                legend: {
+                    display: false
+                },
+
+                tooltip: {
+                    ...tooltip,
+
+                    callbacks: {
+                        label: item =>
+                            `${item.dataset.label}: ${Number(item.parsed.y).toFixed(1)} Wh`
+                    }
+                }
+            },
+
+            scales: {
+                x: {
+                    grid: {
+                        display: false
+                    },
+
+                    ticks: {
+                        maxTicksLimit: 8,
+                        maxRotation: 0,
+                        font: {
+                            size: 10
+                        }
+                    },
+
+                    title: {
+                        display: true,
+                        text: "Time of day"
+                    }
+                },
+
+                y: {
+                    grid: {
+                        color: "#EDE9FE"
+                    },
+
+                    title: {
+                        display: true,
+                        text: "Energy usage (Wh)"
+                    }
+                }
+            }
+        }
+    });
+
+} else {
+
+    el("graph").hidden = true;
+    el("chart-error").hidden = false;
+
+}
+
+// DATE NAVIGATION
+
+function drawDay() {
+
+    const date = dates[dayIndex];
+    const rows = groups.get(date) || [];
+
+    el("day").textContent = date || "No readings";
+
+    el("prev").disabled = dayIndex <= 0;
+    el("next").disabled = dayIndex >= dates.length - 1;
+
+    if (dates.length) {
+        el("date-select").value = String(dayIndex);
+    }
+
+    if (!chart) return;
+
+    chart.data.labels = rows.map(row =>
+        clock.format(new Date(row.date))
+    );
+
+    chart.data.datasets[0].data = rows.map(row =>
+        row.actual_wh
+    );
+
+    chart.data.datasets[1].data = rows.map(row =>
+        row.expected_wh
+    );
+
+    chart.data.datasets[2].data = rows.map(row =>
+        row.alert ? row.actual_wh : null
+    );
+
+    chart.update("none");
+}
+
+el("prev").onclick = () => {
+    if (dayIndex > 0) {
+        dayIndex--;
+        drawDay();
+    }
+};
+
+el("next").onclick = () => {
+    if (dayIndex < dates.length - 1) {
+        dayIndex++;
+        drawDay();
+    }
+};
+
+el("date-select").onchange = () => {
+    dayIndex = Number(el("date-select").value);
+    drawDay();
+};
+
+// KPI FUNCTIONS
+
+function readingBins(rows) {
+
+    const count = Math.min(40, rows.length);
+
+    return Array.from({ length: count }, (_, i) => {
+
+        const start = Math.floor(i * rows.length / count);
+        const end = Math.floor((i + 1) * rows.length / count);
+
+        return rows.slice(start, end);
+
+    });
+}
+
+function drawFingerprint(bins) {
+
+    const container = el("fingerprint");
+
+    container.replaceChildren();
+
+    for (const bin of bins) {
+
+        const count = bin.filter(row => row.alert).length;
+
+        const bar = document.createElement("div");
+
+        bar.className = "fingerprint-bar";
+
+        if (count > 0) {
+            bar.classList.add("active");
+            bar.style.opacity = String(.3 + .7 * count / bin.length);
+        }
+
+        bar.title = `${count} flagged of ${bin.length} readings`;
+
+        container.appendChild(bar);
+    }
+}
+
+function mean(rows, key) {
+
+    return rows.length
+        ? rows.reduce((sum, row) => sum + Number(row[key]), 0) / rows.length
+        : 0;
+}
+
+function drawSparkline(id, bins, key) {
+
+    const values = bins.map(bin => mean(bin, key));
+
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+
+    const points = values.map((value, i) => {
+
+        const x = i * 120 / Math.max(1, values.length - 1);
+
+        const y = max > min
+            ? 32 - 28 * (value - min) / (max - min)
+            : 18;
+
+        return `${x},${y}`;
+
+    });
+
+    el(id).setAttribute("points", points.join(" "));
+}
+
+function addRow(table, values) {
+
+    const row = table.insertRow();
+
+    for (const value of values) {
+        row.insertCell().textContent = value;
+    }
+
+    return row;
+}
+
+function spikeRate(model) {
+
+    const total =
+        Number(model.spikes_caught) +
+        Number(model.spikes_missed);
+
+    return {
+        total,
+        rate: total
+            ? 100 * model.spikes_caught / total
+            : 0
+    };
+}
+
+function updateVisuals(result, method) {
+
+    const rows = result.readings;
+
+    const actual = mean(rows, "actual_wh");
+    const expected = mean(rows, "expected_wh");
+
+    const model = result.comparison[method];
+
+    const { total, rate } = spikeRate(model);
+
+    const flaggedRate = result.total_readings
+        ? (100 * result.flagged_readings / result.total_readings).toFixed(2) + "%"
+        : "—";
+
+    el("kpi-0").textContent =
+        rows.length ? actual.toFixed(1) + " Wh" : "—";
+
+    el("kpi-1").textContent =
+        rows.length ? expected.toFixed(1) + " Wh" : "—";
+
+    el("kpi-2").textContent =
+        result.flagged_readings;
+
+    el("kpi-3").textContent =
+        total ? rate.toFixed(1) + "%" : "—";
+
+    el("badge-0").textContent =
+        "Measured average";
+
+    el("badge-1").textContent =
+        actual > 0
+            ? (100 * expected / actual).toFixed(1) + "% of actual"
+            : "Predicted average";
+
+    el("badge-2").textContent =
+        result.total_readings
+            ? flaggedRate + " of readings"
+            : "No readings";
+
+    el("badge-3").textContent =
+        `${model.spikes_caught} / ${total} caught`;
+
+    el("detection-progress").style.width = rate + "%";
+
+    el("summary").classList.remove("loading", "error");
+
+    el("summary").textContent =
+        `${result.flagged_readings} / ${result.total_readings}`;
+
+    el("flag-rate").textContent = flaggedRate;
+
+    const bins = readingBins(rows);
+
+    drawFingerprint(bins);
+
+    ["actual_wh", "expected_wh", "alert"].forEach((key, i) => {
+        drawSparkline("spark-" + i, bins, key);
+    });
+}
+
+// MODEL COMPARISON
+
+function displayComparison(comparison, method) {
+
+    const table = el("comparison");
+    const breakdown = el("breakdown");
+
+    table.replaceChildren();
+    breakdown.replaceChildren();
+
+    for (const [key, name] of Object.entries(names)) {
+
+        const model = comparison[key];
+
+        const { total, rate } = spikeRate(model);
+
+        const falseAlarmRate = model.unchanged_readings > 0
+            ? ` (${(100 * model.false_alarms / model.unchanged_readings).toFixed(2)}%)`
+            : "";
+
+        const row = addRow(table, [
+            name,
+            `${model.spikes_caught} / ${total}`,
+            `${model.spikes_missed} / ${total}`,
+            `${model.false_alarms} / ${model.unchanged_readings}${falseAlarmRate}`
+        ]);
+
+        row.classList.toggle("selected", key === method);
+
+        const label = document.createElement("div");
+
+        label.className = "bar-label";
+
+        const title = document.createElement("span");
+        title.textContent = name;
+
+        const score = document.createElement("strong");
+        score.textContent = rate.toFixed(1) + "%";
+
+        label.append(title, score);
+
+        const track = document.createElement("div");
+
+        track.className = key === "baseline"
+            ? "bar-track baseline"
+            : "bar-track";
+
+        const fill = document.createElement("i");
+
+        fill.style.width = rate + "%";
+
+        track.appendChild(fill);
+
+        breakdown.append(label, track);
+    }
+}
+
+// DISPLAY READINGS
+
+function display(result, method, limit) {
+
+    const previousDay = dates[dayIndex];
+
+    const alerts = el("alerts");
+
+    alerts.replaceChildren();
+
+    groups = new Map();
+
+    for (const row of result.readings) {
+
+        const timestamp = new Date(row.date);
+        const day = dayFormat.format(timestamp);
+
+        if (!groups.has(day)) {
+            groups.set(day, []);
+        }
+
+        groups.get(day).push(row);
+
+        if (row.alert) {
+
+            const tableRow = addRow(alerts, [
+                `${day}, ${clock.format(timestamp)}`,
+                Number(row.actual_wh).toFixed(1),
+                Number(row.expected_wh).toFixed(1),
+                Number(row.gap_wh).toFixed(1),
+                ""
+            ]);
+
+            const pill = document.createElement("span");
+
+            pill.className = "alert-pill";
+
+            pill.textContent = `Gap exceeds ${limit} Wh`;
+
+            tableRow.cells[4].appendChild(pill);
+        }
+    }
+
+    if (!alerts.rows.length) {
+        addRow(
+            alerts,
+            [`No readings exceeded ${limit} Wh.`]
+        ).cells[0].colSpan = 5;
+    }
+
+    dates = [...groups.keys()];
+
+    dayIndex = Math.max(0, dates.indexOf(previousDay));
+
+    el("date-select").replaceChildren(
+        ...dates.map((date, index) => new Option(date, index))
+    );
+
+    drawDay();
+
+    displayComparison(result.comparison, method);
+
+    updateVisuals(result, method);
+
+    filterAlerts();
+}
+
+// EVALUATION CHARTS
+
+function evaluationChart(
+    id,
+    oldChart,
+    datasets,
+    xTitle,
+    yTitle,
+    minX,
+    maxX,
+    maxY
+) {
+
+    if (!window.Chart) return;
+
+    oldChart?.destroy();
+
+    return new Chart(el(id), {
+
+        type: "line",
+
+        data: {
+            datasets
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+
+            plugins: {
+
+                legend: {
+                    position: "bottom",
+
+                    labels: {
+                        boxWidth: 16,
+                        padding: 14,
+                        color: colors.muted
+                    }
+                },
+
+                tooltip
+            },
+
+            scales: {
+
+                x: {
+                    type: "linear",
+                    min: minX,
+                    max: maxX,
+
+                    grid: {
+                        color: "#EDE9FE"
+                    },
+
+                    title: {
+                        display: true,
+                        text: xTitle
+                    }
+                },
+
+                y: {
+                    min: 0,
+                    max: maxY,
+
+                    grid: {
+                        color: "#EDE9FE"
+                    },
+
+                    title: {
+                        display: true,
+                        text: yTitle
+                    }
+                }
+            }
+        }
+    });
+}
+
+// API
+
+async function getData(path, params, signal) {
+
+    const url = new URL(path, API);
+
+    for (const [name, value] of Object.entries(params)) {
+        url.searchParams.set(name, value);
+    }
+
+    const response = await fetch(url, { signal });
+
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
+
+    return response.json();
+}
+
+// EVALUATION REFRESH
+
+async function refreshEvaluation() {
+
+    evaluationRequest?.abort();
+
+    const request = new AbortController();
+
+    evaluationRequest = request;
+
+    const limit = threshold;
+
+    el("eval-status").textContent = "Loading evaluation...";
+
+    try {
+
+        const result = await getData(
+            "/evaluation",
+            {
+                dataset: el("eval-dataset").value,
+                threshold_wh: limit
+            },
+            request.signal
+        );
+
+        if (request.signal.aborted) return;
+
+        el("eval-status").textContent =
+            `${result.total_readings} readings · ` +
+            `${result.sample_size} injected spikes · ` +
+            `${limit} Wh threshold` +
+            (window.Chart ? "" : " · Chart library unavailable");
+
+        const table = el("eval-table");
+
+        table.replaceChildren();
+
+        const roc = [];
+        const gap = [];
+
+        for (const [key, name] of Object.entries(names)) {
+
+            const model = result.methods[key];
+            const current = model.current;
+
+            el("auc-" + key).textContent =
+                model.auc.toFixed(4);
+
+            addRow(table, [
+                name,
+
+                current.detection_rate.toFixed(2) + "%",
+
+                `${current.original_alerts} / ${result.total_readings} ` +
+                `(${current.original_flag_rate.toFixed(2)}%)`,
+
+                current.weighted_recall.toFixed(2) + "%"
+            ]);
+
+            const line = {
+                label: name,
+                borderColor: colors[key],
+                pointRadius: 0,
+                borderWidth: 2.3
+            };
+
+            roc.push({
+                ...line,
+                data: model.points
+            });
+
+            gap.push({
+                ...line,
+
+                data: model.sweep.map(point => ({
+                    x: point.threshold,
+                    y: point.weighted_recall
+                }))
+            });
+
+            gap.push({
+
+                label: name + " current threshold",
+
+                data: [{
+                    x: limit,
+                    y: current.weighted_recall
+                }],
+
+                backgroundColor: colors[key],
+                pointRadius: 6,
+                showLine: false
+            });
+        }
+
+        roc.push({
+
+            label: "Random reference",
+
+            data: [
+                { x: 0, y: 0 },
+                { x: 1, y: 1 }
+            ],
+
+            borderColor: "#94A3B8",
+            borderDash: [5, 5],
+            pointRadius: 0
+        });
+
+        rocChart = evaluationChart(
+            "roc-chart",
+            rocChart,
+            roc,
+            "False positive proxy rate",
+            "True positive rate",
+            0,
+            1,
+            1
+        );
+
+        gapChart = evaluationChart(
+            "gap-chart",
+            gapChart,
+            gap,
+            "Threshold (Wh)",
+            "Weighted recall (%)",
+            25,
+            200,
+            100
+        );
+
+    } catch (error) {
+
+        if (request.signal.aborted) return;
+
+        el("eval-status").textContent =
+            "Could not load evaluation. Check the API on port 8000.";
+
+        el("eval-table").replaceChildren();
+
+        el("auc-baseline").textContent = "—";
+        el("auc-lr").textContent = "—";
+
+        rocChart?.destroy();
+        gapChart?.destroy();
+
+        rocChart = undefined;
+        gapChart = undefined;
+
+        console.error(error);
+    }
+}
+
+el("eval-dataset").onchange = refreshEvaluation;
+
+// CLEAR VISUALS
+
+function clearVisuals() {
+
+    const badges = [
+        "Measured",
+        "Predicted",
+        "—",
+        "Injected spikes"
+    ];
+
+    badges.forEach((label, i) => {
+
+        el("kpi-" + i).textContent = "—";
+        el("badge-" + i).textContent = label;
+
+    });
+
+    for (let i = 0; i < 3; i++) {
+        el("spark-" + i).setAttribute("points", "");
+    }
+
+    el("detection-progress").style.width = "0%";
+
+    el("fingerprint").replaceChildren();
+
+    el("flag-rate").textContent = "—";
+
+    const message = document.createElement("div");
+
+    message.className = "caption";
+
+    message.textContent = "Waiting for readings...";
+
+    el("breakdown").replaceChildren(message);
+}
+
+// DASHBOARD REFRESH
+
+function refresh(delay = 0) {
+
+    clearTimeout(timer);
+
+    readingsRequest?.abort();
+    evaluationRequest?.abort();
+
+    const request = new AbortController();
+
+    readingsRequest = request;
+
+    const method = el("method").value;
+    const limit = threshold;
+
+    el("summary").classList.remove("error");
+    el("summary").classList.add("loading");
+
+    el("summary").textContent = "Loading...";
+
+    el("engine-name").textContent = names[method];
+
+    clearVisuals();
+
+    timer = setTimeout(async () => {
+
+        refreshEvaluation();
+
+        try {
+
+            const result = await getData(
+                "/readings",
+                {
+                    method,
+                    threshold_wh: limit
+                },
+                request.signal
+            );
+
+            if (!request.signal.aborted) {
+                display(result, method, limit);
+            }
+
+        } catch (error) {
+
+            if (request.signal.aborted) return;
+
+            groups.clear();
+
+            dates = [];
+
+            dayIndex = 0;
+
+            drawDay();
+
+            el("alerts").replaceChildren();
+            el("comparison").replaceChildren();
+
+            el("date-select").replaceChildren(
+                new Option("No dates available", "")
+            );
+
+            clearVisuals();
+
+            el("summary").classList.remove("loading");
+            el("summary").classList.add("error");
+
+            el("summary").textContent =
+                "Could not load readings. Check the API on port 8000.";
+
+            console.error(error);
+        }
+
+    }, delay);
+}
+
+// MODEL SELECTION
+
+document.querySelectorAll(".model-choice").forEach(button => {
+
+    button.onclick = () => {
+
+        el("method").value = button.dataset.model;
+
+        document.querySelectorAll(".model-choice").forEach(item => {
+
+            item.setAttribute(
+                "aria-pressed",
+                String(item === button)
+            );
+
+        });
+
+        refresh();
+    };
+});
+
+// THRESHOLD CONTROLS
+
+const dial = el("dial");
+
+function setThreshold(value) {
+
+    const next = Math.max(
+        25,
+        Math.min(200, Math.round(value / 5) * 5)
+    );
+
+    if (next === threshold) return;
+
+    threshold = next;
+
+    el("value").textContent = next;
+
+    el("threshold-slider").value = next;
+
+    dial.setAttribute("aria-valuenow", next);
+
+    dial.setAttribute("aria-valuetext", `${next} Wh`);
+
+    updateGauge();
+
+    refresh(150);
+}
+
+function readPointer(event) {
+
+    const box = dial.getBoundingClientRect();
+
+    const x = event.clientX - box.left - box.width / 2;
+
+    const y = event.clientY - box.top - box.height / 2;
+
+    if (Math.hypot(x, y) < box.width * .22) return;
+
+    const angle =
+        (Math.atan2(x, -y) * 180 / Math.PI + 495) % 360;
+
+    const arc = angle <= 270
+        ? angle
+        : (angle < 315 ? 270 : 0);
+
+    setThreshold(25 + 175 * arc / 270);
+}
+
+dial.onpointerdown = event => {
+
+    if (!event.isPrimary || event.button !== 0) return;
+
+    dial.focus();
+
+    dial.setPointerCapture(event.pointerId);
+
+    readPointer(event);
+};
+
+dial.onpointermove = event => {
+
+    if (dial.hasPointerCapture(event.pointerId)) {
+        readPointer(event);
+    }
+};
+
+dial.onkeydown = event => {
+
+    const values = {
+        ArrowRight: threshold + 5,
+        ArrowUp: threshold + 5,
+        ArrowLeft: threshold - 5,
+        ArrowDown: threshold - 5,
+        Home: 25,
+        End: 200
+    };
+
+    if (!(event.key in values)) return;
+
+    event.preventDefault();
+
+    setThreshold(values[event.key]);
+};
+
+el("plus").onclick = () => {
+    setThreshold(threshold + 5);
+};
+
+el("minus").onclick = () => {
+    setThreshold(threshold - 5);
+};
+
+el("threshold-slider").oninput = event => {
+    setThreshold(Number(event.target.value));
+};
+
+// INITIAL LOAD
+
+updateGauge();
+
+refresh();
+
+</script>
+
+</body>
+</html>

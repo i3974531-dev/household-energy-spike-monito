@@ -1,0 +1,21 @@
+Model,Threshold,Caught,Missed,Detection %,Alerts,Alert %
+Baseline,50,189,11,94.5,190,6.42
+Baseline,75,185,15,92.5,160,5.41
+Baseline,100,180,20,90.0,142,4.8
+Baseline,125,168,32,84.0,124,4.19
+Baseline,150,87,113,43.5,111,3.75
+Linear Regression,50,199,1,99.5,159,5.37
+Linear Regression,75,199,1,99.5,128,4.32
+Linear Regression,100,196,4,98.0,107,3.61
+Linear Regression,125,177,23,88.5,93,3.14
+Linear Regression,150,55,145,27.5,79,2.67
+Random Forest,50,198,2,99.0,141,4.76
+Random Forest,75,197,3,98.5,112,3.78
+Random Forest,100,189,11,94.5,96,3.24
+Random Forest,125,178,22,89.0,84,2.84
+Random Forest,150,60,140,30.0,74,2.5
+XGBoost,50,198,2,99.0,139,4.7
+XGBoost,75,195,5,97.5,114,3.85
+XGBoost,100,190,10,95.0,98,3.31
+XGBoost,125,174,26,87.0,86,2.91
+XGBoost,150,64,136,32.0,72,2.43
