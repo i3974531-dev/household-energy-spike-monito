@@ -1,6 +1,6 @@
 # import pandas as pd
 
-# df = pd.read_csv("data/energydata_complete.csv", parse_dates=["date"])
+# df = pd.read_csv("Data/energydata_complete.csv", parse_dates=["date"])
 # # print(df[["date", "Appliances"]].head())
 # # print(df.columns)
 
@@ -45,7 +45,7 @@
 
 import pandas as pd
 
-df = pd.read_csv("data/energydata_complete.csv", parse_dates=["date"])
+df = pd.read_csv("Data/energydata_complete.csv", parse_dates=["date"])
 
 df = df.sort_values("date").reset_index(drop=True)
 
