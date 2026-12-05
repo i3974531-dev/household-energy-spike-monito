@@ -191,3 +191,10 @@ def get_evaluation(
         "sample_size": SAMPLE_SIZE,
         "methods": methods
     }
+from pathlib import Path
+from fastapi.responses import FileResponse
+
+
+@app.get("/", response_class=FileResponse)
+def dashboard():
+    return FileResponse(Path(__file__).resolve().parent / "frontend" / "index.html")

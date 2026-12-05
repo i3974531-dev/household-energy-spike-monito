@@ -1609,7 +1609,7 @@ footer {
 
 const el = id => document.getElementById(id);
 
-const API = "http://127.0.0.1:8000";
+const API = ["localhost", "127.0.0.1"].includes(window.location.hostname) ? "http://127.0.0.1:8000" : window.location.origin;
 
 const names = {
     baseline: "Historical Baseline",
